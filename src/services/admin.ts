@@ -252,6 +252,63 @@ export const questionUpdateSchema = z.object({
     .optional(),
 });
 
+export async function getQuestionForAdmin(questionId: number) {
+  const question = await prisma.question.findUnique({
+    where: { id: questionId },
+    select: {
+      id: true,
+      sectionId: true,
+      subjectId: true,
+      chapterId: true,
+      questionNo: true,
+      bodyText: true,
+      imageUrl: true,
+      optionsJson: true,
+      correctKey: true,
+      updatedAt: true,
+      subject: { select: { id: true, nameBn: true } },
+      section: {
+        select: {
+          titleBn: true,
+          group: {
+            select: {
+              paperId: true,
+              paper: {
+                select: {
+                  unitOrGroup: true,
+                  sessionLabel: true,
+                  institution: { select: { nameBn: true } },
+                },
+              },
+            },
+          },
+        },
+      },
+      solutions: {
+        orderBy: { sortOrder: "asc" },
+        select: {
+          id: true,
+          methodType: true,
+          titleBn: true,
+          contentText: true,
+          imageUrl: true,
+          sortOrder: true,
+          isPrimary: true,
+        },
+      },
+    },
+  });
+  if (!question) {
+    throw new ApiError(404, "QUESTION_NOT_FOUND", "Question was not found");
+  }
+  const chapters = await prisma.chapter.findMany({
+    where: { subjectId: question.subjectId },
+    orderBy: { orderNo: "asc" },
+    select: { id: true, nameBn: true, orderNo: true },
+  });
+  return { ...question, chapters };
+}
+
 export async function updateQuestion(
   questionId: number,
   input: z.infer<typeof questionUpdateSchema>,
