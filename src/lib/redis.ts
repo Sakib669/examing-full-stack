@@ -43,42 +43,46 @@ class LocalRedisAdapter implements RedisAdapter {
     });
   }
 
-  private async call(command: string, ...args: Array<string | number>): Promise<unknown> {
-    return this.client.call(command, ...args);
+  private async callArgs(args: Array<string | number>): Promise<unknown> {
+    const [command, ...rest] = args;
+    if (!command) {
+      throw new Error("Redis command is required");
+    }
+    return this.client.call(String(command), ...rest);
   }
 
   async get(key: string): Promise<string | null> {
-    const result = await this.call("GET", key);
+    const result = await this.callArgs(["GET", key]);
     return result === null || result === undefined ? null : String(result);
   }
 
   async set(key: string, value: string, options?: RedisSetOptions): Promise<string | null> {
-    const result = await this.call(...buildSetArgs(key, value, options));
+    const result = await this.callArgs(buildSetArgs(key, value, options));
     return result === null || result === undefined ? null : String(result);
   }
 
   async del(key: string): Promise<number> {
-    return Number(await this.call("DEL", key));
+    return Number(await this.callArgs(["DEL", key]));
   }
 
   async incr(key: string): Promise<number> {
-    return Number(await this.call("INCR", key));
+    return Number(await this.callArgs(["INCR", key]));
   }
 
   async expire(key: string, seconds: number): Promise<number> {
-    return Number(await this.call("EXPIRE", key, seconds));
+    return Number(await this.callArgs(["EXPIRE", key, seconds]));
   }
 
   async pfadd(key: string, element: string): Promise<number> {
-    return Number(await this.call("PFADD", key, element));
+    return Number(await this.callArgs(["PFADD", key, element]));
   }
 
   async pfcount(key: string): Promise<number> {
-    return Number(await this.call("PFCOUNT", key));
+    return Number(await this.callArgs(["PFCOUNT", key]));
   }
 
   async ping(): Promise<string> {
-    const result = await this.call("PING");
+    const result = await this.callArgs(["PING"]);
     return String(result);
   }
 }
