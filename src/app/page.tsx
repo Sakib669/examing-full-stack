@@ -11,6 +11,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { LogoMark } from "@/components/logo-mark";
 import { buttonVariants } from "@/components/ui/button";
+import { trustedClientIp } from "@/lib/api";
 import { formatBnNumber, toBn } from "@/lib/bn";
 import { recordVisitAndReadDailyStats } from "@/services/stats";
 import { listInstitutionCards, type InstitutionCard } from "@/services/institutions";
@@ -55,10 +56,7 @@ function InstitutionGrid({ items }: { items: InstitutionCard[] }) {
 
 export default async function HomePage() {
   const headerList = await headers();
-  const ip =
-    headerList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    headerList.get("x-real-ip")?.trim() ||
-    "local";
+  const ip = trustedClientIp((name) => headerList.get(name));
 
   let stats: { uniqueVisitors: number; examsCompleted: number } | null = null;
   try {

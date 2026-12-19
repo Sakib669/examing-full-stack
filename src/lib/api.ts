@@ -73,15 +73,24 @@ export function parseQuery<TSchema extends z.ZodType>(request: Request, schema: 
   return parsed.data;
 }
 
-export function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) {
-      return first;
+// ponytail: off Vercel every caller shares "local". Per-IP limits need Vercel's
+// own header (VERCEL=1). Client X-Forwarded-For is spoofable, so it is ignored.
+export function trustedClientIp(get: (name: string) => string | null): string {
+  if (process.env.VERCEL) {
+    const vercel = get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+    if (vercel) {
+      return vercel.slice(0, 200);
+    }
+    const real = get("x-real-ip")?.trim();
+    if (real) {
+      return real.slice(0, 200);
     }
   }
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
+  return "local";
+}
+
+export function getClientIp(request: Request): string {
+  return trustedClientIp((name) => request.headers.get(name));
 }
 
 export function getApproxLocation(request: Request): string | null {
