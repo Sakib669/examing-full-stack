@@ -10,7 +10,8 @@
     "check:connections": "bun run scripts/check-connections.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "prisma db seed"
+    "db:seed": "prisma db seed",
+    "verify:wave3": "bun run scripts/verify-wave3.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.22",
