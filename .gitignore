@@ -1,0 +1,20 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# env files (keep template only)
+.env
+.env.*
+!.env.example
+
+# local test PDFs
+local-pdfs/
+
+# logs & misc
+*.log
+.DS_Store
+*.tsbuildinfo
