@@ -1,0 +1,76 @@
+enum SectionRuleType {
+  MANDATORY
+  ELECTIVE_PICK_N
+}
+
+enum PaperStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model ExamPaper {
+  id                          Int                @id @default(autoincrement())
+  institutionId               Int                @map("institution_id")
+  unitOrGroup                 String             @map("unit_or_group")
+  sessionLabel                String             @map("session_label")
+  shiftLabel                  String             @default("Main") @map("shift_label")
+  examStage                   String             @default("MAIN_MCQ") @map("exam_stage")
+  targetGroups                AcademicGroup[]    @default([SCIENCE]) @map("target_groups")
+  language                    QuestionLanguage   @default(BN)
+  mcqDurationMinutes          Int                @map("mcq_duration_minutes")
+  totalPrintedQuestions       Int                @map("total_printed_questions")
+  maxAnswerableQuestions      Int                @map("max_answerable_questions")
+  totalMcqMarks               Decimal            @map("total_mcq_marks") @db.Decimal(6, 3)
+  overallPassMark             Decimal?           @map("overall_pass_mark") @db.Decimal(6, 3)
+  secondTimerPenalty          Decimal?           @map("second_timer_penalty") @db.Decimal(6, 3)
+  admittedSecondTimerPenalty  Decimal?           @map("admitted_second_timer_penalty") @db.Decimal(6, 3)
+  hasWrittenPartSkipped       Boolean            @default(false) @map("has_written_part_skipped")
+  sourceNoteBn                String?            @map("source_note_bn")
+  status                      PaperStatus        @default(DRAFT)
+  version                     Int                @default(1)
+  updatedAt                   DateTime           @updatedAt @map("updated_at")
+  institution                 Institution        @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  sectionGroups               ExamSectionGroup[]
+
+  @@unique([institutionId, unitOrGroup, sessionLabel, shiftLabel])
+  @@index([institutionId, sessionLabel])
+  @@index([status])
+  @@index([language])
+  @@map("exam_papers")
+}
+
+model ExamSectionGroup {
+  id              Int             @id @default(autoincrement())
+  paperId         Int             @map("paper_id")
+  titleBn         String          @map("title_bn")
+  applicantStream AcademicGroup?  @map("applicant_stream")
+  ruleType        SectionRuleType @default(MANDATORY) @map("rule_type")
+  pickCount       Int?            @map("pick_count")
+  sortOrder       Int             @default(0) @map("sort_order")
+  paper           ExamPaper       @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  sections        ExamSection[]
+
+  @@index([paperId, sortOrder])
+  @@map("exam_section_groups")
+}
+
+model ExamSection {
+  id                 Int               @id @default(autoincrement())
+  groupId            Int               @map("group_id")
+  subjectId          Int               @map("subject_id")
+  titleBn            String            @map("title_bn")
+  questionCount      Int               @map("question_count")
+  maxAnswerableCount Int?              @map("max_answerable_count")
+  marksPerQuestion   Decimal           @default(1.000) @map("marks_per_question") @db.Decimal(6, 3)
+  negativeMark       Decimal           @default(0.250) @map("negative_mark") @db.Decimal(6, 3)
+  passMark           Decimal?          @map("pass_mark") @db.Decimal(6, 3)
+  sortOrder          Int               @default(0) @map("sort_order")
+  group              ExamSectionGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  subject            Subject           @relation(fields: [subjectId], references: [id])
+  passages           QuestionPassage[]
+  questions          Question[]
+
+  @@index([groupId, sortOrder])
+  @@map("exam_sections")
+}

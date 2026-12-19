@@ -1,0 +1,57 @@
+enum AdminRole {
+  SUPER_ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum AuditAction {
+  LOGIN_SUCCESS
+  LOGIN_FAILED
+  CREATE
+  UPDATE
+  SOFT_DELETE
+  RESTORE
+  BULK_IMPORT
+  PERMISSION_CHANGED
+  CACHE_PURGE
+}
+
+model AdminUser {
+  id             Int             @id @default(autoincrement())
+  email          String          @unique
+  name           String
+  passwordHash   String          @map("password_hash")
+  role           AdminRole       @default(VIEWER)
+  canRead        Boolean         @default(true) @map("can_read")
+  canWrite       Boolean         @default(false) @map("can_write")
+  canDelete      Boolean         @default(false) @map("can_delete")
+  isSuspended    Boolean         @default(false) @map("is_suspended")
+  sessionVersion Int             @default(1) @map("session_version")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  auditLogs      AdminAuditLog[]
+
+  @@index([role, isSuspended])
+  @@map("admin_users")
+}
+
+model AdminAuditLog {
+  id             Int         @id @default(autoincrement())
+  adminUserId    Int?        @map("admin_user_id")
+  action         AuditAction
+  targetType     String?     @map("target_type")
+  targetId       Int?        @map("target_id")
+  beforeJson     Json?       @map("before_json")
+  afterJson      Json?       @map("after_json")
+  ipAddress      String?     @map("ip_address")
+  approxLocation String?     @map("approx_location")
+  userAgent      String?     @map("user_agent")
+  deviceLabel    String?     @map("device_label")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  adminUser      AdminUser?  @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  @@index([adminUserId, createdAt])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}

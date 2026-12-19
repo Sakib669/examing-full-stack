@@ -1,0 +1,47 @@
+enum ImportBatchStatus {
+  PENDING
+  UPLOADING_ASSETS
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum MediaAssetStatus {
+  PENDING
+  ATTACHED
+  PURGED
+}
+
+model ImportBatch {
+  id             Int               @id @default(autoincrement())
+  idempotencyKey String            @unique @map("idempotency_key")
+  adminUserId    Int               @map("admin_user_id")
+  paperId        Int?              @map("paper_id")
+  status         ImportBatchStatus @default(PENDING)
+  totalQuestions Int               @default(0) @map("total_questions")
+  retryCount     Int               @default(0) @map("retry_count")
+  errorLog       String?           @map("error_log")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  assets         MediaAsset[]
+
+  @@index([adminUserId, createdAt])
+  @@index([status, updatedAt])
+  @@map("import_batches")
+}
+
+model MediaAsset {
+  id         Int              @id @default(autoincrement())
+  sha256Hash String           @unique @map("sha256_hash")
+  url        String
+  storageKey String           @map("storage_key")
+  batchId    Int?             @map("batch_id")
+  status     MediaAssetStatus @default(PENDING)
+  createdAt  DateTime         @default(now()) @map("created_at")
+  attachedAt DateTime?        @map("attached_at")
+  batch      ImportBatch?     @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([batchId])
+  @@map("media_assets")
+}

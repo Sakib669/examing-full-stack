@@ -1,0 +1,33 @@
+model DailyStats {
+  date           DateTime @id @db.Date
+  uniqueVisitors Int      @default(0) @map("unique_visitors")
+  examsCompleted Int      @default(0) @map("exams_completed")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("daily_stats")
+}
+
+// Phase 2 metadata only: never store .glb binaries in PostgreSQL.
+// Heavy Draco-compressed .glb files live in a separate GitHub + jsDelivr repo.
+model BiologyAtlasModel {
+  id                 Int      @id @default(autoincrement())
+  slug               String   @unique
+  titleBn            String   @map("title_bn")
+  titleEn            String   @map("title_en")
+  subjectId          Int      @map("subject_id")
+  chapterId          Int?     @map("chapter_id")
+  glbUrl             String   @map("glb_url")
+  thumbnailUrl       String?  @map("thumbnail_url")
+  fileSizeMb         Decimal  @map("file_size_mb") @db.Decimal(6, 2)
+  licenseAttribution String   @map("license_attribution")
+  hotspotsJson       Json?    @map("hotspots_json")
+  isPublished        Boolean  @default(false) @map("is_published")
+  sortOrder          Int      @default(0) @map("sort_order")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+  subject            Subject  @relation(fields: [subjectId], references: [id])
+  chapter            Chapter? @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+
+  @@index([subjectId, chapterId])
+  @@map("biology_atlas_models")
+}

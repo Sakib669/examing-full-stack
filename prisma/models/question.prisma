@@ -1,0 +1,78 @@
+// Shared stimulus for Arts/Bangla/English reading passages, Commerce accounting tables, or HSC Uddipok (1 stimulus -> 2-5 MCQs)
+model QuestionPassage {
+  id          Int         @id @default(autoincrement())
+  sectionId   Int         @map("section_id")
+  titleBn     String?     @map("title_bn")
+  contentText String      @map("content_text")
+  imageUrl    String?     @map("image_url")
+  sortOrder   Int         @default(0) @map("sort_order")
+  section     ExamSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  questions   Question[]
+
+  @@index([sectionId, sortOrder])
+  @@map("question_passages")
+}
+
+enum SolutionMethodType {
+  STANDARD
+  SHORTCUT
+  ALTERNATIVE
+  CONCEPTUAL
+}
+
+model Question {
+  id          Int                @id @default(autoincrement())
+  sectionId   Int                @map("section_id")
+  passageId   Int?               @map("passage_id")
+  subjectId   Int                @map("subject_id")
+  chapterId   Int?               @map("chapter_id")
+  questionNo  Int                @map("question_no")
+  bodyText    String             @map("body_text")
+  imageUrl    String?            @map("image_url")
+  optionsJson Json               @map("options_json")
+  correctKey  String             @map("correct_key")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  section     ExamSection        @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  passage     QuestionPassage?   @relation(fields: [passageId], references: [id], onDelete: SetNull)
+  subject     Subject            @relation(fields: [subjectId], references: [id])
+  chapter     Chapter?           @relation(fields: [chapterId], references: [id])
+  solutions   QuestionSolution[]
+  reports     QuestionReport[]
+  revisions   QuestionRevision[]
+
+  @@unique([sectionId, questionNo])
+  @@index([subjectId, chapterId])
+  @@index([passageId])
+  @@map("questions")
+}
+
+model QuestionSolution {
+  id          Int                @id @default(autoincrement())
+  questionId  Int                @map("question_id")
+  methodType  SolutionMethodType @default(STANDARD) @map("method_type")
+  titleBn     String             @map("title_bn")
+  contentText String             @map("content_text")
+  imageUrl    String?            @map("image_url")
+  sortOrder   Int                @default(0) @map("sort_order")
+  isPrimary   Boolean            @default(false) @map("is_primary")
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  question    Question           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, sortOrder])
+  @@map("question_solutions")
+}
+
+model QuestionRevision {
+  id                Int      @id @default(autoincrement())
+  questionId        Int      @map("question_id")
+  prevBodyText      String   @map("prev_body_text")
+  prevCorrectKey    String   @map("prev_correct_key")
+  prevSolutionsJson Json?    @map("prev_solutions_json")
+  editReason        String?  @map("edit_reason")
+  editedAt          DateTime @default(now()) @map("edited_at")
+  question          Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, editedAt])
+  @@map("question_revisions")
+}

@@ -1,0 +1,42 @@
+enum ExamCategory {
+  ADMISSION
+  HSC
+}
+
+enum InstitutionType {
+  UNIVERSITY
+  CLUSTER
+  EDUCATION_BOARD
+  NATIONAL_AUTHORITY
+}
+
+model Institution {
+  id              Int                 @id @default(autoincrement())
+  slug            String              @unique
+  shortCode       String?             @map("short_code")
+  logoUrl         String?             @map("logo_url")
+  nameBn          String              @map("name_bn")
+  nameEn          String              @map("name_en")
+  category        ExamCategory
+  institutionType InstitutionType     @default(UNIVERSITY) @map("institution_type")
+  papers          ExamPaper[]
+  clusterMembers  ClusterMembership[] @relation("ClusterParent")
+  joinedClusters  ClusterMembership[] @relation("ClusterMember")
+
+  @@index([category, institutionType])
+  @@map("institutions")
+}
+
+model ClusterMembership {
+  id                  Int         @id @default(autoincrement())
+  clusterId           Int         @map("cluster_id")
+  memberInstitutionId Int         @map("member_institution_id")
+  fromSession         String      @map("from_session")
+  toSession           String?     @map("to_session")
+  cluster             Institution @relation("ClusterParent", fields: [clusterId], references: [id], onDelete: Cascade)
+  memberInstitution   Institution @relation("ClusterMember", fields: [memberInstitutionId], references: [id], onDelete: Cascade)
+
+  @@unique([clusterId, memberInstitutionId, fromSession])
+  @@index([memberInstitutionId])
+  @@map("cluster_memberships")
+}

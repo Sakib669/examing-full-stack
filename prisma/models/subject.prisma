@@ -1,0 +1,38 @@
+enum AcademicGroup {
+  SCIENCE
+  HUMANITIES
+  BUSINESS_STUDIES
+  INTERDISCIPLINARY
+}
+
+enum QuestionLanguage {
+  BN
+  EN
+}
+
+model Subject {
+  id               Int                @id @default(autoincrement())
+  slug             String             @unique
+  nameBn           String             @map("name_bn")
+  nameEn           String             @map("name_en")
+  applicableGroups AcademicGroup[]    @default([SCIENCE]) @map("applicable_groups")
+  chapters         Chapter[]
+  sections         ExamSection[]
+  questions        Question[]
+  atlasModels      BiologyAtlasModel[]
+
+  @@map("subjects")
+}
+
+model Chapter {
+  id           Int                 @id @default(autoincrement())
+  subjectId    Int                 @map("subject_id")
+  nameBn       String              @map("name_bn")
+  orderNo      Int                 @default(0) @map("order_no")
+  subject      Subject             @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  questions    Question[]
+  atlasModels  BiologyAtlasModel[]
+
+  @@unique([subjectId, orderNo])
+  @@map("chapters")
+}

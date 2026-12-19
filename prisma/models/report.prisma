@@ -1,0 +1,26 @@
+enum ReportIssueType {
+  WRONG_ANSWER
+  TYPO
+  BROKEN_IMAGE
+  WRONG_CHAPTER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model QuestionReport {
+  id         Int             @id @default(autoincrement())
+  questionId Int             @map("question_id")
+  issueType  ReportIssueType @map("issue_type")
+  note       String?
+  status     ReportStatus    @default(OPEN)
+  createdAt  DateTime        @default(now()) @map("created_at")
+  question   Question        @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([questionId])
+  @@map("question_reports")
+}
