@@ -50,10 +50,14 @@ const safeAdminSelect = {
   sessionVersion: true,
 } as const;
 
+const dummyPasswordHash = hashPassword("examing-dummy-password");
+
 export async function loginAdmin(input: z.infer<typeof loginSchema>, request: Request) {
   const email = input.email.toLowerCase();
   const user = await prisma.adminUser.findUnique({ where: { email } });
-  const passwordOk = user ? await verifyPassword(user.passwordHash, input.password) : false;
+  const passwordOk = user
+    ? await verifyPassword(user.passwordHash, input.password)
+    : await verifyPassword(await dummyPasswordHash, input.password);
 
   if (!user || !passwordOk) {
     await writeAuditLog({
