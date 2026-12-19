@@ -13,6 +13,7 @@ import {
   UploadSimple,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
+import { QuestionEditor } from "@/components/admin/question-editor";
 import { Button } from "@/components/ui/button";
 import { formatDateTimeBn, toBn } from "@/lib/bn";
 import { cn } from "@/lib/cn";
@@ -136,7 +137,13 @@ const REPORT_STATUS_LABELS: Record<string, string> = {
   DISMISSED: "বাদ দেওয়া হয়েছে",
 };
 
-function ReportsPanel({ admin }: { admin: AdminView }) {
+function ReportsPanel({
+  admin,
+  onEditQuestion,
+}: {
+  admin: AdminView;
+  onEditQuestion: (questionId: number) => void;
+}) {
   const [items, setItems] = useState<Record<string, any>[]>([]);
   const [loading, setLoading] = useState(true);
   const canWrite = admin.role === "SUPER_ADMIN" || admin.canWrite;
@@ -204,25 +211,34 @@ function ReportsPanel({ admin }: { admin: AdminView }) {
               {report.note ? (
                 <p className="mt-2 rounded-lg bg-surface-2 px-3 py-2 text-sm text-ink">“{report.note}”</p>
               ) : null}
-              {report.status === "OPEN" ? (
-                <div className="mt-3 flex gap-2">
-                  <Button
-                    size="sm"
-                    disabled={!canWrite}
-                    onClick={() => void updateStatus(report.id, "RESOLVED")}
-                  >
-                    সমাধান হয়েছে
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={!canWrite}
-                    onClick={() => void updateStatus(report.id, "DISMISSED")}
-                  >
-                    বাদ দাও
-                  </Button>
-                </div>
-              ) : null}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  variant="soft"
+                  size="sm"
+                  onClick={() => onEditQuestion(report.questionId)}
+                >
+                  সম্পাদনা করো
+                </Button>
+                {report.status === "OPEN" ? (
+                  <>
+                    <Button
+                      size="sm"
+                      disabled={!canWrite}
+                      onClick={() => void updateStatus(report.id, "RESOLVED")}
+                    >
+                      সমাধান হয়েছে
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={!canWrite}
+                      onClick={() => void updateStatus(report.id, "DISMISSED")}
+                    >
+                      বাদ দাও
+                    </Button>
+                  </>
+                ) : null}
+              </div>
             </article>
           ))}
         </div>
@@ -716,6 +732,7 @@ function AuditPanel() {
 
 const TAB_DEFS = [
   { value: "reports", label: "রিপোর্ট" },
+  { value: "questions", label: "প্রশ্ন" },
   { value: "papers", label: "পেপার" },
   { value: "imports", label: "ইমপোর্ট" },
   { value: "team", label: "টিম" },
@@ -726,6 +743,12 @@ export default function AdminPage() {
   const [checking, setChecking] = useState(true);
   const [admin, setAdmin] = useState<AdminView | null>(null);
   const [tab, setTab] = useState("reports");
+  const [editingQuestionId, setEditingQuestionId] = useState<number | null>(null);
+
+  function openQuestionEditor(questionId: number) {
+    setEditingQuestionId(questionId);
+    setTab("questions");
+  }
 
   useEffect(() => {
     apiRequest<{ admin: AdminView }>("/api/v1/admin/auth/me")
@@ -785,7 +808,10 @@ export default function AdminPage() {
           ))}
         </Tabs.List>
         <Tabs.Content value="reports" className="mt-4 focus:outline-none">
-          <ReportsPanel admin={admin} />
+          <ReportsPanel admin={admin} onEditQuestion={openQuestionEditor} />
+        </Tabs.Content>
+        <Tabs.Content value="questions" className="mt-4 focus:outline-none">
+          <QuestionEditor admin={admin} initialQuestionId={editingQuestionId} />
         </Tabs.Content>
         <Tabs.Content value="papers" className="mt-4 focus:outline-none">
           <PapersPanel admin={admin} />
