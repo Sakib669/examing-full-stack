@@ -21,3 +21,6 @@ src/generated/
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# local media uploads fallback
+public/uploads/
