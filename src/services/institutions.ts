@@ -327,3 +327,86 @@ export async function requirePublishedPaperMeta(paperId: number) {
 
   return paper;
 }
+
+export type PaperMetaResponse = {
+  paper: {
+    id: number;
+    unitOrGroup: string;
+    sessionLabel: string;
+    shiftLabel: string;
+    examStage: string;
+    targetGroups: AcademicGroup[];
+    language: QuestionLanguage;
+    mcqDurationMinutes: number;
+    totalPrintedQuestions: number;
+    maxAnswerableQuestions: number;
+    totalMcqMarks: string;
+    overallPassMark: string | null;
+    secondTimerPenalty: string | null;
+    admittedSecondTimerPenalty: string | null;
+    hasWrittenPartSkipped: boolean;
+    sourceNoteBn: string | null;
+    institution: PaperSummary["institution"];
+  };
+  sectionGroups: Array<{
+    id: number;
+    titleBn: string;
+    applicantStream: AcademicGroup | null;
+    ruleType: "MANDATORY" | "ELECTIVE_PICK_N";
+    pickCount: number | null;
+    sections: Array<{
+      id: number;
+      titleBn: string;
+      subjectNameBn: string;
+      questionCount: number;
+      maxAnswerableCount: number | null;
+      marksPerQuestion: string;
+      negativeMark: string;
+      passMark: string | null;
+    }>;
+  }>;
+};
+
+export async function getPaperMeta(paperId: number): Promise<PaperMetaResponse> {
+  const paper = await requirePublishedPaperMeta(paperId);
+  return {
+    paper: {
+      id: paper.id,
+      unitOrGroup: paper.unitOrGroup,
+      sessionLabel: paper.sessionLabel,
+      shiftLabel: paper.shiftLabel,
+      examStage: paper.examStage,
+      targetGroups: paper.targetGroups,
+      language: paper.language,
+      mcqDurationMinutes: paper.mcqDurationMinutes,
+      totalPrintedQuestions: paper.totalPrintedQuestions,
+      maxAnswerableQuestions: paper.maxAnswerableQuestions,
+      totalMcqMarks: paper.totalMcqMarks.toString(),
+      overallPassMark: paper.overallPassMark ? paper.overallPassMark.toString() : null,
+      secondTimerPenalty: paper.secondTimerPenalty ? paper.secondTimerPenalty.toString() : null,
+      admittedSecondTimerPenalty: paper.admittedSecondTimerPenalty
+        ? paper.admittedSecondTimerPenalty.toString()
+        : null,
+      hasWrittenPartSkipped: paper.hasWrittenPartSkipped,
+      sourceNoteBn: paper.sourceNoteBn,
+      institution: paper.institution,
+    },
+    sectionGroups: paper.sectionGroups.map((group) => ({
+      id: group.id,
+      titleBn: group.titleBn,
+      applicantStream: group.applicantStream,
+      ruleType: group.ruleType,
+      pickCount: group.pickCount,
+      sections: group.sections.map((section) => ({
+        id: section.id,
+        titleBn: section.titleBn,
+        subjectNameBn: section.subject.nameBn,
+        questionCount: section._count.questions,
+        maxAnswerableCount: section.maxAnswerableCount,
+        marksPerQuestion: section.marksPerQuestion.toString(),
+        negativeMark: section.negativeMark.toString(),
+        passMark: section.passMark ? section.passMark.toString() : null,
+      })),
+    })),
+  };
+}
