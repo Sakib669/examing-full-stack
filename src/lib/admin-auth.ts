@@ -40,14 +40,32 @@ export function createAdminSessionToken(
   return signPayload(payload, env.ADMIN_JWT_SECRET);
 }
 
-export function adminCookieOptions() {
-  return {
-    httpOnly: true,
-    secure: env.ENVIRONMENT === "production",
-    sameSite: "strict" as const,
-    path: "/",
-    maxAge: ADMIN_SESSION_TTL_SECONDS,
-  };
+export function adminCookieHeader(token: string): string {
+  const parts = [
+    `${ADMIN_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Strict",
+    `Max-Age=${ADMIN_SESSION_TTL_SECONDS}`,
+  ];
+  if (env.ENVIRONMENT === "production") {
+    parts.push("Secure");
+  }
+  return parts.join("; ");
+}
+
+export function clearAdminCookieHeader(): string {
+  const parts = [
+    `${ADMIN_COOKIE_NAME}=`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Strict",
+    "Max-Age=0",
+  ];
+  if (env.ENVIRONMENT === "production") {
+    parts.push("Secure");
+  }
+  return parts.join("; ");
 }
 
 function readCookie(request: Request, name: string): string | null {
