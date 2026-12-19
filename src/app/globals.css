@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --ink: #0f172a;
+  --muted: #526173;
+  --line: #dce3ea;
+  --brand: #0f766e;
+  --brand-strong: #0b5c56;
+  --brand-soft: #e3f4f1;
+  --brand-on: #ffffff;
+  --chip: #eef2f6;
+  --ok: #15803d;
+  --ok-soft: #e6f5ec;
+  --danger: #b91c1c;
+  --danger-soft: #fbe9e9;
+  --warn: #b45309;
+  --warn-soft: #fdf1df;
+}
+
+.dark {
+  --canvas: #0f1419;
+  --surface: #151c23;
+  --surface-2: #1b242d;
+  --ink: #e6edf3;
+  --muted: #93a3b3;
+  --line: #26323d;
+  --brand: #2dd4bf;
+  --brand-strong: #5eead4;
+  --brand-soft: #0e2e2b;
+  --brand-on: #04201d;
+  --chip: #1c252e;
+  --ok: #4ade80;
+  --ok-soft: #102a1b;
+  --danger: #f87171;
+  --danger-soft: #331718;
+  --warn: #fbbf24;
+  --warn-soft: #32260f;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-on: var(--brand-on);
+  --color-chip: var(--chip);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --font-sans: var(--font-noto-bengali), "Noto Sans Bengali", system-ui, sans-serif;
+  --font-display: var(--font-hind), "Hind Siliguri", var(--font-noto-bengali), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.7;
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.katex {
+  font-size: 1.06em;
+}
+
+.katex-display {
+  margin: 0.5rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--ink);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
