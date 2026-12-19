@@ -12,6 +12,7 @@ type ExamState = {
   result: SubmitAttemptResponse | null;
   setAttempt: (paperId: number, attempt: StartAttemptResponse) => void;
   setAnswer: (questionId: number, selectedKey: string) => void;
+  toggleAnswer: (questionId: number, selectedKey: string) => void;
   setResult: (result: SubmitAttemptResponse) => void;
   reset: () => void;
 };
@@ -34,6 +35,16 @@ export const useExamStore = create<ExamState>()(
         }),
       setAnswer: (questionId, selectedKey) =>
         set((state) => ({ answers: { ...state.answers, [questionId]: selectedKey } })),
+      toggleAnswer: (questionId, selectedKey) =>
+        set((state) => {
+          const next = { ...state.answers };
+          if (next[questionId] === selectedKey) {
+            delete next[questionId];
+          } else {
+            next[questionId] = selectedKey;
+          }
+          return { answers: next };
+        }),
       setResult: (result) => set({ result }),
       reset: () =>
         set({ paperId: null, attempt: null, answers: {}, clientDeadline: 0, result: null }),
