@@ -72,6 +72,37 @@ let gstPaperId: number | null = null;
 let importedPaperId: number | null = null;
 const uploadedStorageKeys: string[] = [];
 
+const sectionsByPaper = new Map<number, number[]>();
+const allSections = await prisma.examSection.findMany({
+  where: { group: { paperId: { in: [1, 2, 3, 4] } } },
+  select: { id: true, group: { select: { paperId: true } } },
+  orderBy: { id: "asc" },
+});
+for (const s of allSections) {
+  const list = sectionsByPaper.get(s.group.paperId) ?? [];
+  list.push(s.id);
+  sectionsByPaper.set(s.group.paperId, list);
+}
+const duSecs = sectionsByPaper.get(1) ?? [];
+const juSecs = sectionsByPaper.get(2) ?? [];
+const medSecs = sectionsByPaper.get(3) ?? [];
+const hscSecs = sectionsByPaper.get(4) ?? [];
+
+const questionsByPaper = new Map<number, number[]>();
+const allQuestions = await prisma.question.findMany({
+  where: { section: { group: { paperId: { in: [2, 3, 4] } } } },
+  select: { id: true, section: { select: { group: { select: { paperId: true } } } } },
+  orderBy: { id: "asc" },
+});
+for (const q of allQuestions) {
+  const list = questionsByPaper.get(q.section.group.paperId) ?? [];
+  list.push(q.id);
+  questionsByPaper.set(q.section.group.paperId, list);
+}
+const juQs = questionsByPaper.get(2) ?? [];
+const medQs = questionsByPaper.get(3) ?? [];
+const hscQs = questionsByPaper.get(4) ?? [];
+
 try {
   // --- Pure math sanity ---
   check("thousandths parse 1.125", decimalToThousandths({ toString: () => "1.125" }) === 1125);
@@ -164,7 +195,7 @@ try {
 
   // --- Start & submit: selection rules ---
   const missingElectives = await call("POST", "/api/v1/papers/1/start", {
-    body: { applicantStream: "SCIENCE", selectedSectionIds: [19, 20, 21] },
+    body: { applicantStream: "SCIENCE", selectedSectionIds: duSecs.slice(0, 3) },
   });
   check(
     "missing elective pick rejected",
@@ -172,22 +203,22 @@ try {
     missingElectives.json,
   );
   const tooManyElectives = await call("POST", "/api/v1/papers/1/start", {
-    body: { applicantStream: "SCIENCE", selectedSectionIds: [19, 20, 21, 22, 23] },
+    body: { applicantStream: "SCIENCE", selectedSectionIds: duSecs.slice(0, 5) },
   });
   check("too many electives rejected", tooManyElectives.status === 400);
   const unknownSection = await call("POST", "/api/v1/papers/1/start", {
-    body: { applicantStream: "SCIENCE", selectedSectionIds: [19, 20, 21, 999999] },
+    body: { applicantStream: "SCIENCE", selectedSectionIds: [...duSecs.slice(0, 3), 999999] },
   });
   check("unknown section rejected", unknownSection.status === 400 && unknownSection.json.error.code === "INVALID_SELECTION");
 
   const duStart = await call("POST", "/api/v1/papers/1/start", {
-    body: { applicantStream: "SCIENCE", selectedSectionIds: [19, 20, 21, 22] },
+    body: { applicantStream: "SCIENCE", selectedSectionIds: duSecs.slice(0, 4) },
   });
   check(
     "DU start returns selected sections without answer key",
     duStart.status === 200 &&
       duStart.json.sections.length === 4 &&
-      duStart.json.sections.some((s: Json) => s.id === 21) &&
+      duStart.json.sections.some((s: Json) => s.id === duSecs[2]) &&
       !duStart.text.includes("correctKey") &&
       !duStart.text.includes("solutions"),
     duStart.json,
@@ -197,7 +228,7 @@ try {
 
   // --- JU grading 1.125 / -0.200 ---
   const juStart = await call("POST", "/api/v1/papers/2/start", {
-    body: { applicantStream: "SCIENCE", selectedSectionIds: [25, 26, 27, 28, 29, 30] },
+    body: { applicantStream: "SCIENCE", selectedSectionIds: juSecs },
   });
   check("JU start 200", juStart.status === 200, juStart.json);
   check("JU start has no correctKey", !juStart.text.includes("correctKey") && !juStart.text.includes("solutions"));
@@ -210,8 +241,8 @@ try {
     body: {
       token: juToken,
       answers: [
-        { questionId: 18, selectedKey: "ক" },
-        { questionId: 19, selectedKey: "গ" },
+        { questionId: juQs[0], selectedKey: "ক" },
+        { questionId: juQs[1], selectedKey: "গ" },
       ],
     },
   });
@@ -221,18 +252,18 @@ try {
   check("JU raw score 0.925 (integer thousandths)", juSummary.rawScore === 0.925 && juSummary.netScore === 0.925, juSummary);
   check("JU percentage 1.03", juSummary.percentage === 1.03, juSummary);
   check("JU submit returns correctKey and solutions", juSubmit.text.includes("correctKey") && Array.isArray(juSubmit.json.sections[0].questions[0].solutions));
-  const resolvedQ = juSubmit.json.sections.flatMap((s: Json) => s.questions).find((q: Json) => q.questionId === 18);
-  check("JU question 18 solution present", resolvedQ && resolvedQ.solutions.length >= 1, resolvedQ);
+  const resolvedQ = juSubmit.json.sections.flatMap((s: Json) => s.questions).find((q: Json) => q.questionId === juQs[0]);
+  check("JU question solution present", resolvedQ && resolvedQ.solutions.length >= 1, resolvedQ);
 
   const juReplay = await call("POST", "/api/v1/papers/2/submit", { body: { token: juToken, answers: [] } });
   check("replay blocked with 409", juReplay.status === 409 && juReplay.json.error.code === "ALREADY_SUBMITTED", juReplay.json);
 
   // invalid answer key & outside question
   const badStart = await call("POST", "/api/v1/papers/2/start", {
-    body: { applicantStream: "SCIENCE", selectedSectionIds: [25, 26, 27, 28, 29, 30] },
+    body: { applicantStream: "SCIENCE", selectedSectionIds: juSecs },
   });
   const badKeySubmit = await call("POST", "/api/v1/papers/2/submit", {
-    body: { token: badStart.json.attempt.token, answers: [{ questionId: 18, selectedKey: "zz" }] },
+    body: { token: badStart.json.attempt.token, answers: [{ questionId: juQs[0], selectedKey: "zz" }] },
   });
   check("invalid option key rejected", badKeySubmit.status === 400 && badKeySubmit.json.error.code === "INVALID_ANSWER", badKeySubmit.json);
   const outsideSubmit = await call("POST", "/api/v1/papers/2/submit", {
@@ -254,7 +285,7 @@ try {
     shuffleSeed: "abc",
     applicantStream: "SCIENCE",
     candidateType: "FIRST_TIMER",
-    lockedSections: [{ sectionId: 36, questionIds: [25, 26] }],
+    lockedSections: [{ sectionId: hscSecs[0], questionIds: hscQs }],
   };
   const expiredToken = signPayload(expiredPayload, process.env.EXAM_HMAC_SECRET as string);
   const expiredSubmit = await call("POST", "/api/v1/papers/4/submit", { body: { token: expiredToken, answers: [] } });
@@ -262,9 +293,9 @@ try {
 
   // --- Medical penalties ---
   const medAnswers = [
-    { questionId: 21, selectedKey: "ক" },
-    { questionId: 22, selectedKey: "খ" },
-    { questionId: 24, selectedKey: "ক" },
+    { questionId: medQs[0], selectedKey: "ক" },
+    { questionId: medQs[1], selectedKey: "খ" },
+    { questionId: medQs[3], selectedKey: "ক" },
   ];
   for (const [candidateType, expectedPenalty, expectedNet] of [
     ["FIRST_TIMER", 0, 1.75],
@@ -272,7 +303,7 @@ try {
     ["ADMITTED_SECOND_TIMER", 5, -3.25],
   ] as const) {
     const start = await call("POST", "/api/v1/papers/3/start", {
-      body: { applicantStream: "SCIENCE", candidateType, selectedSectionIds: [31, 32, 33, 34, 35] },
+      body: { applicantStream: "SCIENCE", candidateType, selectedSectionIds: medSecs },
     });
     const submit = await call("POST", "/api/v1/papers/3/submit", {
       body: { token: start.json.attempt.token, answers: medAnswers },
@@ -302,11 +333,11 @@ try {
 
   // --- Public report ---
   const report = await call("POST", "/api/v1/reports", {
-    body: { questionId: 18, issueType: "TYPO", note: "verify report" },
+    body: { questionId: juQs[0], issueType: "TYPO", note: "verify report" },
   });
   check("public report created", report.status === 201 && report.json.status === "OPEN", report.json);
   const badReport = await call("POST", "/api/v1/reports", {
-    body: { questionId: 18, issueType: "NOPE" },
+    body: { questionId: juQs[0], issueType: "NOPE" },
   });
   check("bad report rejected", badReport.status === 400);
 
@@ -660,7 +691,7 @@ try {
   }
   await prisma.adminUser.deleteMany({ where: { email: { in: createdAdminEmails } } }).catch(() => undefined);
   // Keep the test report resolved/removed rows tidy: delete test reports only.
-  await prisma.questionReport.deleteMany({ where: { questionId: 18, issueType: "TYPO", note: "verify report" } }).catch(() => undefined);
+  await prisma.questionReport.deleteMany({ where: { questionId: juQs[0], issueType: "TYPO", note: "verify report" } }).catch(() => undefined);
   await prisma.questionReport.deleteMany({ where: { issueType: "WRONG_ANSWER", note: "verify cap report" } }).catch(() => undefined);
   await prisma.$disconnect();
 }
