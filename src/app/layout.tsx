@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { headers } from "next/headers";
 import { Hind_Siliguri, JetBrains_Mono, Noto_Sans_Bengali } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
@@ -47,13 +48,15 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="bn" suppressHydrationWarning>
       <body
         className={`${notoSansBengali.variable} ${hindSiliguri.variable} ${jetbrainsMono.variable} min-h-dvh antialiased`}
       >
-        <ThemeProvider>
+        <ThemeProvider nonce={nonce}>
           <div className="flex min-h-dvh flex-col">
             <SiteHeader />
             <div className="flex-1">{children}</div>
