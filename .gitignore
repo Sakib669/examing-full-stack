@@ -14,6 +14,9 @@ next-env.d.ts
 # local test PDFs
 local-pdfs/
 
+# generated prisma client
+src/generated/
+
 # logs & misc
 *.log
 .DS_Store
