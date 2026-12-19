@@ -26,36 +26,37 @@ type InstitutionSeed = {
   nameEn: string;
   category: ExamCategory;
   institutionType: InstitutionType;
+  logoUrl?: string | null;
 };
 
-// logoUrl stays null until official crest files are added via /admin;
-// the UI shows the shortCode monogram fallback until then.
+// Super-compressed 128x128 WebP crests live in public/logos/<slug>.webp.
+// Clusters (ckruet, gst) stay null and use their shortCode monogram fallback.
 const institutions: InstitutionSeed[] = [
-  { slug: "du", shortCode: "DU", nameBn: "ঢাকা বিশ্ববিদ্যালয়", nameEn: "University of Dhaka", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "ju", shortCode: "JU", nameBn: "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়", nameEn: "Jahangirnagar University", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "ru", shortCode: "RU", nameBn: "রাজশাহী বিশ্ববিদ্যালয়", nameEn: "University of Rajshahi", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "cu", shortCode: "CU", nameBn: "চট্টগ্রাম বিশ্ববিদ্যালয়", nameEn: "University of Chittagong", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "buet", shortCode: "BUET", nameBn: "বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়", nameEn: "Bangladesh University of Engineering and Technology", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "ruet", shortCode: "RUET", nameBn: "রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়", nameEn: "Rajshahi University of Engineering & Technology", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "kuet", shortCode: "KUET", nameBn: "খুলনা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়", nameEn: "Khulna University of Engineering & Technology", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "cuet", shortCode: "CUET", nameBn: "চট্টগ্রাম প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়", nameEn: "Chittagong University of Engineering & Technology", category: "ADMISSION", institutionType: "UNIVERSITY" },
+  { slug: "du", shortCode: "DU", nameBn: "ঢাকা বিশ্ববিদ্যালয়", nameEn: "University of Dhaka", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/du.webp" },
+  { slug: "ju", shortCode: "JU", nameBn: "জাহাঙ্গীরনগর বিশ্ববিদ্যালয়", nameEn: "Jahangirnagar University", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/ju.webp" },
+  { slug: "ru", shortCode: "RU", nameBn: "রাজশাহী বিশ্ববিদ্যালয়", nameEn: "University of Rajshahi", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/ru.webp" },
+  { slug: "cu", shortCode: "CU", nameBn: "চট্টগ্রাম বিশ্ববিদ্যালয়", nameEn: "University of Chittagong", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/cu.webp" },
+  { slug: "buet", shortCode: "BUET", nameBn: "বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়", nameEn: "Bangladesh University of Engineering and Technology", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/buet.webp" },
+  { slug: "ruet", shortCode: "RUET", nameBn: "রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়", nameEn: "Rajshahi University of Engineering & Technology", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/ruet.webp" },
+  { slug: "kuet", shortCode: "KUET", nameBn: "খুলনা প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়", nameEn: "Khulna University of Engineering & Technology", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/kuet.webp" },
+  { slug: "cuet", shortCode: "CUET", nameBn: "চট্টগ্রাম প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়", nameEn: "Chittagong University of Engineering & Technology", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/cuet.webp" },
   { slug: "ckruet", shortCode: "CKRUET", nameBn: "ক্লাস্টার: রুয়েট–কুয়েট–চুয়েট", nameEn: "CKRUET Cluster", category: "ADMISSION", institutionType: "CLUSTER" },
   { slug: "gst", shortCode: "GST", nameBn: "গুচ্ছ সাধারণ বিশ্ববিদ্যালয়", nameEn: "General State Universities Cluster (GST)", category: "ADMISSION", institutionType: "CLUSTER" },
-  { slug: "jnu", shortCode: "JnU", nameBn: "জগন্নাথ বিশ্ববিদ্যালয়", nameEn: "Jagannath University", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "sust", shortCode: "SUST", nameBn: "শাহজালাল বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়", nameEn: "Shahjalal University of Science and Technology", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "ku", shortCode: "KU", nameBn: "খুলনা বিশ্ববিদ্যালয়", nameEn: "Khulna University", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "hstu", shortCode: "HSTU", nameBn: "হাজী মোহাম্মদ দানেশ বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়", nameEn: "Hajee Mohammad Danesh Science and Technology University", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "cou", shortCode: "CoU", nameBn: "কুমিল্লা বিশ্ববিদ্যালয়", nameEn: "Comilla University", category: "ADMISSION", institutionType: "UNIVERSITY" },
-  { slug: "medical", shortCode: "MED", nameBn: "মেডিকেল ও ডেন্টাল ভর্তি পরীক্ষা", nameEn: "Medical & Dental Admission (MBBS/BDS)", category: "ADMISSION", institutionType: "NATIONAL_AUTHORITY" },
-  { slug: "dhaka-board", shortCode: "DB", nameBn: "ঢাকা শিক্ষা বোর্ড", nameEn: "Dhaka Education Board", category: "HSC", institutionType: "EDUCATION_BOARD" },
-  { slug: "chattogram-board", shortCode: "CB", nameBn: "চট্টগ্রাম শিক্ষা বোর্ড", nameEn: "Chattogram Education Board", category: "HSC", institutionType: "EDUCATION_BOARD" },
-  { slug: "rajshahi-board", shortCode: "RB", nameBn: "রাজশাহী শিক্ষা বোর্ড", nameEn: "Rajshahi Education Board", category: "HSC", institutionType: "EDUCATION_BOARD" },
-  { slug: "khulna-board", shortCode: "KB", nameBn: "খুলনা শিক্ষা বোর্ড", nameEn: "Khulna Education Board", category: "HSC", institutionType: "EDUCATION_BOARD" },
-  { slug: "barishal-board", shortCode: "BB", nameBn: "বরিশাল শিক্ষা বোর্ড", nameEn: "Barishal Education Board", category: "HSC", institutionType: "EDUCATION_BOARD" },
-  { slug: "sylhet-board", shortCode: "SB", nameBn: "সিলেট শিক্ষা বোর্ড", nameEn: "Sylhet Education Board", category: "HSC", institutionType: "EDUCATION_BOARD" },
-  { slug: "dinajpur-board", shortCode: "DinB", nameBn: "দিনাজপুর শিক্ষা বোর্ড", nameEn: "Dinajpur Education Board", category: "HSC", institutionType: "EDUCATION_BOARD" },
-  { slug: "mymensingh-board", shortCode: "MB", nameBn: "ময়মনসিংহ শিক্ষা বোর্ড", nameEn: "Mymensingh Education Board", category: "HSC", institutionType: "EDUCATION_BOARD" },
-  { slug: "cumilla-board", shortCode: "CumB", nameBn: "কুমিল্লা শিক্ষা বোর্ড", nameEn: "Cumilla Education Board", category: "HSC", institutionType: "EDUCATION_BOARD" },
+  { slug: "jnu", shortCode: "JnU", nameBn: "জগন্নাথ বিশ্ববিদ্যালয়", nameEn: "Jagannath University", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/jnu.webp" },
+  { slug: "sust", shortCode: "SUST", nameBn: "শাহজালাল বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়", nameEn: "Shahjalal University of Science and Technology", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/sust.webp" },
+  { slug: "ku", shortCode: "KU", nameBn: "খুলনা বিশ্ববিদ্যালয়", nameEn: "Khulna University", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/ku.webp" },
+  { slug: "hstu", shortCode: "HSTU", nameBn: "হাজী মোহাম্মদ দানেশ বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়", nameEn: "Hajee Mohammad Danesh Science and Technology University", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/hstu.webp" },
+  { slug: "cou", shortCode: "CoU", nameBn: "কুমিল্লা বিশ্ববিদ্যালয়", nameEn: "Comilla University", category: "ADMISSION", institutionType: "UNIVERSITY", logoUrl: "/logos/cou.webp" },
+  { slug: "medical", shortCode: "MED", nameBn: "মেডিকেল ও ডেন্টাল ভর্তি পরীক্ষা", nameEn: "Medical & Dental Admission (MBBS/BDS)", category: "ADMISSION", institutionType: "NATIONAL_AUTHORITY", logoUrl: "/logos/medical.webp" },
+  { slug: "dhaka-board", shortCode: "DB", nameBn: "ঢাকা শিক্ষা বোর্ড", nameEn: "Dhaka Education Board", category: "HSC", institutionType: "EDUCATION_BOARD", logoUrl: "/logos/dhaka-board.webp" },
+  { slug: "chattogram-board", shortCode: "CB", nameBn: "চট্টগ্রাম শিক্ষা বোর্ড", nameEn: "Chattogram Education Board", category: "HSC", institutionType: "EDUCATION_BOARD", logoUrl: "/logos/chattogram-board.webp" },
+  { slug: "rajshahi-board", shortCode: "RB", nameBn: "রাজশাহী শিক্ষা বোর্ড", nameEn: "Rajshahi Education Board", category: "HSC", institutionType: "EDUCATION_BOARD", logoUrl: "/logos/rajshahi-board.webp" },
+  { slug: "khulna-board", shortCode: "KB", nameBn: "খুলনা শিক্ষা বোর্ড", nameEn: "Khulna Education Board", category: "HSC", institutionType: "EDUCATION_BOARD", logoUrl: "/logos/khulna-board.webp" },
+  { slug: "barishal-board", shortCode: "BB", nameBn: "বরিশাল শিক্ষা বোর্ড", nameEn: "Barishal Education Board", category: "HSC", institutionType: "EDUCATION_BOARD", logoUrl: "/logos/barishal-board.webp" },
+  { slug: "sylhet-board", shortCode: "SB", nameBn: "সিলেট শিক্ষা বোর্ড", nameEn: "Sylhet Education Board", category: "HSC", institutionType: "EDUCATION_BOARD", logoUrl: "/logos/sylhet-board.webp" },
+  { slug: "dinajpur-board", shortCode: "DinB", nameBn: "দিনাজপুর শিক্ষা বোর্ড", nameEn: "Dinajpur Education Board", category: "HSC", institutionType: "EDUCATION_BOARD", logoUrl: "/logos/dinajpur-board.webp" },
+  { slug: "mymensingh-board", shortCode: "MB", nameBn: "ময়মনসিংহ শিক্ষা বোর্ড", nameEn: "Mymensingh Education Board", category: "HSC", institutionType: "EDUCATION_BOARD", logoUrl: "/logos/mymensingh-board.webp" },
+  { slug: "cumilla-board", shortCode: "CumB", nameBn: "কুমিল্লা শিক্ষা বোর্ড", nameEn: "Cumilla Education Board", category: "HSC", institutionType: "EDUCATION_BOARD", logoUrl: "/logos/cumilla-board.webp" },
 ];
 
 const memberships: Array<{ clusterSlug: string; memberSlug: string; fromSession: string; toSession: string | null }> = [
@@ -741,8 +742,12 @@ async function main() {
         nameEn: item.nameEn,
         category: item.category,
         institutionType: item.institutionType,
+        logoUrl: item.logoUrl ?? null,
       },
-      create: item,
+      create: {
+        ...item,
+        logoUrl: item.logoUrl ?? null,
+      },
     });
     institutionIds.set(item.slug, row.id);
   }
