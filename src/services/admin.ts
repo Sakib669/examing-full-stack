@@ -9,6 +9,7 @@ import {
 } from "@/lib/admin-auth";
 import { hashPassword, verifyPassword } from "@/lib/crypto";
 import { prisma } from "@/lib/prisma";
+import { mediaUrlSchema } from "@/lib/validation";
 import { getRedis } from "@/lib/redis";
 
 export const loginSchema = z.object({
@@ -219,13 +220,13 @@ export async function listAuditLogs(query: z.infer<typeof auditLogQuerySchema>) 
 
 export const questionUpdateSchema = z.object({
   bodyText: z.string().min(1).max(5000),
-  imageUrl: z.string().url().max(500).nullable().optional(),
+  imageUrl: mediaUrlSchema.nullable().optional(),
   options: z
     .array(
       z.object({
         key: z.string().min(1).max(12),
         text: z.string().min(1).max(1000),
-        imageUrl: z.string().url().max(500).nullable().optional(),
+        imageUrl: mediaUrlSchema.nullable().optional(),
       }),
     )
     .min(2)
@@ -239,7 +240,7 @@ export const questionUpdateSchema = z.object({
         methodType: z.enum(["STANDARD", "SHORTCUT", "ALTERNATIVE", "CONCEPTUAL"]).default("STANDARD"),
         titleBn: z.string().trim().min(1).max(120),
         contentText: z.string().min(1).max(5000),
-        imageUrl: z.string().url().max(500).nullable().optional(),
+        imageUrl: mediaUrlSchema.nullable().optional(),
         isPrimary: z.boolean().optional(),
       }),
     )

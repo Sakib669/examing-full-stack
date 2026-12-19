@@ -33,11 +33,16 @@ export async function uploadMedia(file: File, batchId?: number | null): Promise<
   }
 
   const input = Buffer.from(await file.arrayBuffer());
-  const compressed = await sharp(input)
-    .rotate()
-    .resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true })
-    .webp({ quality: 78 })
-    .toBuffer();
+  let compressed: Buffer;
+  try {
+    compressed = await sharp(input)
+      .rotate()
+      .resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 78 })
+      .toBuffer();
+  } catch {
+    throw new ApiError(400, "INVALID_IMAGE", "File is not a readable image");
+  }
 
   const digest = sha256Hex(compressed);
   const storageKey = `examing/${digest}.webp`;

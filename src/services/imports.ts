@@ -2,26 +2,27 @@ import { z } from "zod";
 import { ApiError } from "@/lib/api";
 import { writeAuditLog, type AdminView } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { mediaUrlSchema } from "@/lib/validation";
 import { getRedis } from "@/lib/redis";
 
 const optionSchema = z.object({
   key: z.string().trim().min(1).max(12),
   text: z.string().min(1).max(1000),
-  imageUrl: z.string().url().max(500).nullable().optional(),
+  imageUrl: mediaUrlSchema.nullable().optional(),
 });
 
 const solutionSchema = z.object({
   methodType: z.enum(["STANDARD", "SHORTCUT", "ALTERNATIVE", "CONCEPTUAL"]).default("STANDARD"),
   titleBn: z.string().trim().min(1).max(120),
   contentText: z.string().min(1).max(5000),
-  imageUrl: z.string().url().max(500).nullable().optional(),
+  imageUrl: mediaUrlSchema.nullable().optional(),
   isPrimary: z.boolean().optional(),
 });
 
 const questionSchema = z.object({
   questionNo: z.number().int().positive(),
   bodyText: z.string().min(1).max(5000),
-  imageUrl: z.string().url().max(500).nullable().optional(),
+  imageUrl: mediaUrlSchema.nullable().optional(),
   options: z.array(optionSchema).min(2).max(6),
   correctKey: z.string().trim().min(1).max(12),
   chapterNameBn: z.string().nullable().optional(),
