@@ -35,7 +35,7 @@ export async function uploadMedia(file: File, batchId?: number | null): Promise<
   const input = Buffer.from(await file.arrayBuffer());
   let compressed: Buffer;
   try {
-    compressed = await sharp(input)
+    compressed = await sharp(input, { limitInputPixels: 16_000_000 })
       .rotate()
       .resize({ width: 1400, height: 1400, fit: "inside", withoutEnlargement: true })
       .webp({ quality: 78 })
