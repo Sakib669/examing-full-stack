@@ -27,7 +27,15 @@ export function LogoMark({
     >
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt="" className="h-full w-full object-contain p-1.5" loading="lazy" />
+        <img
+          src={logoUrl}
+          alt=""
+          width={size === "lg" ? 56 : 48}
+          height={size === "lg" ? 56 : 48}
+          className="h-full w-full object-contain p-1.5"
+          loading="lazy"
+          decoding="async"
+        />
       ) : (
         <span
           className={cn(
