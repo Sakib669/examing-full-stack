@@ -107,6 +107,11 @@ export default async function InstitutionPage({
                         {paper.viaCluster.nameBn}
                       </span>
                     ) : null}
+                    {paper.sourceNoteBn?.includes("আংশিক") ? (
+                      <span className="rounded-full bg-warn-soft px-2.5 py-1 text-xs font-medium text-warn">
+                        আংশিক সেট
+                      </span>
+                    ) : null}
                   </div>
 
                   <h3 className="mt-2.5 font-display text-lg font-bold leading-snug">
