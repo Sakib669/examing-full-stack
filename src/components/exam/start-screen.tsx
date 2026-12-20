@@ -23,6 +23,8 @@ const CANDIDATE_LABELS: Record<string, string> = {
   ADMITTED_SECOND_TIMER: "ভর্তি হওয়া দ্বিতীয়বার পরীক্ষার্থী",
 };
 
+const NO_SECOND_TIMER_SLUGS = new Set(["du", "buet", "ruet", "kuet", "cuet", "ckruet", "jnu"]);
+
 type CandidateType = "FIRST_TIMER" | "SECOND_TIMER" | "ADMITTED_SECOND_TIMER";
 type Stream = "SCIENCE" | "HUMANITIES" | "BUSINESS_STUDIES" | "INTERDISCIPLINARY";
 
@@ -234,40 +236,48 @@ export function StartScreen({ meta, paperId }: { meta: PaperMetaResponse; paperI
 
       <section className="mt-4 rounded-xl border border-line bg-surface p-4 sm:p-5">
         <h2 className="font-display text-lg font-bold">পরীক্ষার্থীর ধরন</h2>
-        <p className="text-sm text-muted">
-          চিকিৎসা বা নির্দিষ্ট কিছু ভর্তি পরীক্ষায় দ্বিতীয়বার পরীক্ষার্থীদের জন্য আলাদা নম্বর কাটা যায়।
-        </p>
-        <div className="mt-3 space-y-2">
-          {(Object.keys(CANDIDATE_LABELS) as CandidateType[]).map((type) => {
-            const active = candidateType === type;
-            const penalty = Number(penaltyFor(type));
-            return (
-              <button
-                key={type}
-                type="button"
-                onClick={() => setCandidateType(type)}
-                aria-pressed={active}
-                className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2 text-left transition-colors ${
-                  active ? "border-brand bg-brand-soft" : "border-line bg-surface hover:bg-chip"
-                }`}
-              >
-                <span>
-                  <span className={`block text-sm font-semibold ${active ? "text-brand-strong" : "text-ink"}`}>
-                    {CANDIDATE_LABELS[type]}
-                  </span>
-                  <span className="block text-xs text-muted">
-                    {type === "FIRST_TIMER"
-                      ? "কোনো অতিরিক্ত পেনাল্টি নেই"
-                      : penalty > 0
-                        ? `${formatBnNumber(penalty)} নম্বর কাটা যাবে`
-                        : "এই পেপারে আলাদা পেনাল্টি নেই"}
-                  </span>
-                </span>
-                {active ? <Check size={20} weight="bold" className="shrink-0 text-brand" /> : null}
-              </button>
-            );
-          })}
-        </div>
+        {NO_SECOND_TIMER_SLUGS.has(paper.institution.slug) ? (
+          <p className="mt-1.5 rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 text-sm text-muted">
+            এই বিশ্ববিদ্যালয়ে <strong className="font-semibold text-ink">দ্বিতীয়বার পরীক্ষা দেওয়ার সুযোগ নেই</strong> — শুধু প্রথমবার পরীক্ষার্থী হিসেবে পরীক্ষা দেওয়া যাবে।
+          </p>
+        ) : (
+          <>
+            <p className="text-sm text-muted">
+              চিকিৎসা বা নির্দিষ্ট কিছু ভর্তি পরীক্ষায় দ্বিতীয়বার পরীক্ষার্থীদের জন্য আলাদা নম্বর কাটা যায়।
+            </p>
+            <div className="mt-3 space-y-2">
+              {(Object.keys(CANDIDATE_LABELS) as CandidateType[]).map((type) => {
+                const active = candidateType === type;
+                const penalty = Number(penaltyFor(type));
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => setCandidateType(type)}
+                    aria-pressed={active}
+                    className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-lg border px-3.5 py-2 text-left transition-colors ${
+                      active ? "border-brand bg-brand-soft" : "border-line bg-surface hover:bg-chip"
+                    }`}
+                  >
+                    <span>
+                      <span className={`block text-sm font-semibold ${active ? "text-brand-strong" : "text-ink"}`}>
+                        {CANDIDATE_LABELS[type]}
+                      </span>
+                      <span className="block text-xs text-muted">
+                        {type === "FIRST_TIMER"
+                          ? "কোনো অতিরিক্ত পেনাল্টি নেই"
+                          : penalty > 0
+                            ? `${formatBnNumber(penalty)} নম্বর কাটা যাবে`
+                            : "এই পেপারে আলাদা পেনাল্টি নেই"}
+                      </span>
+                    </span>
+                    {active ? <Check size={20} weight="bold" className="shrink-0 text-brand" /> : null}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
       </section>
 
       <section className="mt-4 rounded-xl border border-line bg-surface p-4 sm:p-5">

@@ -27,6 +27,16 @@ export const candidateTypeSchema = z.enum([
   "ADMITTED_SECOND_TIMER",
 ]);
 
+export const NO_SECOND_TIMER_SLUGS = new Set([
+  "du",
+  "buet",
+  "ruet",
+  "kuet",
+  "cuet",
+  "ckruet",
+  "jnu",
+]);
+
 export type CandidateType = z.infer<typeof candidateTypeSchema>;
 
 export const startAttemptSchema = z.object({
@@ -253,6 +263,14 @@ export async function startAttempt(
 
   if (!paper || paper.status !== "PUBLISHED") {
     throw new ApiError(404, "PAPER_NOT_FOUND", "Paper was not found");
+  }
+
+  if (NO_SECOND_TIMER_SLUGS.has(paper.institution.slug) && input.candidateType !== "FIRST_TIMER") {
+    throw new ApiError(
+      400,
+      "SECOND_TIMER_NOT_ALLOWED",
+      "এই বিশ্ববিদ্যালয়ে দ্বিতীয়বার পরীক্ষা দেওয়ার সুযোগ নেই।",
+    );
   }
 
   const applicantStream: AcademicGroup = input.applicantStream ?? paper.targetGroups[0] ?? "SCIENCE";
